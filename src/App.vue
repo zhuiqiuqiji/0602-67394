@@ -18,12 +18,12 @@
 
     <div class="target-area">
       <div class="target" :style="targetStyle">
-        <div class="ring ring-5"><span>10</span></div>
-        <div class="ring ring-4"><span>9</span></div>
-        <div class="ring ring-3"><span>7</span></div>
-        <div class="ring ring-2"><span>5</span></div>
-        <div class="ring ring-1"><span>3</span></div>
         <div class="ring ring-0"><span>1</span></div>
+        <div class="ring ring-1"><span>3</span></div>
+        <div class="ring ring-2"><span>5</span></div>
+        <div class="ring ring-3"><span>7</span></div>
+        <div class="ring ring-4"><span>9</span></div>
+        <div class="ring ring-5"><span>10</span></div>
         <div class="bullseye"></div>
         <div
           v-for="(knife, index) in stuckKnives"
@@ -262,8 +262,15 @@ function animateKnife() {
  flyingState.y += flyingState.vy;
  flyingState.vy += GRAVITY;
  flyingState.rotation += flyingState.rotationSpeed;
- const knifeTipX = flyingState.x + 10;
- const knifeTipY = flyingState.y;
+
+ const rotationRad = flyingState.rotation * (Math.PI / 180);
+ const centerOffsetX = 10;
+ const centerOffsetY = 60;
+ const tipRelativeToCenterX = 60 * Math.sin(rotationRad);
+ const tipRelativeToCenterY = -60 * Math.cos(rotationRad);
+ const knifeTipX = flyingState.x + centerOffsetX + tipRelativeToCenterX;
+ const knifeTipY = flyingState.y + centerOffsetY + tipRelativeToCenterY;
+
  const distToCenter = Math.sqrt(Math.pow(knifeTipX - TARGET_CENTER.x, 2) +
  Math.pow(knifeTipY - TARGET_CENTER.y, 2));
  if (distToCenter <= TARGET_RADIUS) {
@@ -285,15 +292,15 @@ function animateKnife() {
 }
 function calculateScore(distance) {
  const ratio = distance / TARGET_RADIUS;
- if (ratio <= 0.1)
+ if (ratio <= 1 / 6)
  return 10;
- if (ratio <= 0.25)
+ if (ratio <= 2 / 6)
  return 9;
- if (ratio <= 0.4)
+ if (ratio <= 3 / 6)
  return 7;
- if (ratio <= 0.6)
+ if (ratio <= 4 / 6)
  return 5;
- if (ratio <= 0.8)
+ if (ratio <= 5 / 6)
  return 3;
  return 1;
 }
@@ -470,6 +477,7 @@ onUnmounted(() => {
   height: 100%;
   background: linear-gradient(135deg, #f5f5dc, #e8e4c9);
   box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.2);
+  z-index: 1;
 }
 
 .ring-0 span { top: 10px; }
@@ -478,6 +486,7 @@ onUnmounted(() => {
   width: 83.33%;
   height: 83.33%;
   background: linear-gradient(135deg, #2c3e50, #1a252f);
+  z-index: 2;
 }
 
 .ring-1 span { top: 8px; color: rgba(255, 255, 255, 0.9); }
@@ -486,6 +495,7 @@ onUnmounted(() => {
   width: 66.66%;
   height: 66.66%;
   background: linear-gradient(135deg, #f5f5dc, #e8e4c9);
+  z-index: 3;
 }
 
 .ring-2 span { top: 6px; }
@@ -494,6 +504,7 @@ onUnmounted(() => {
   width: 50%;
   height: 50%;
   background: linear-gradient(135deg, #2c3e50, #1a252f);
+  z-index: 4;
 }
 
 .ring-3 span { top: 4px; color: rgba(255, 255, 255, 0.9); }
@@ -502,6 +513,7 @@ onUnmounted(() => {
   width: 33.33%;
   height: 33.33%;
   background: linear-gradient(135deg, #e74c3c, #c0392b);
+  z-index: 5;
 }
 
 .ring-4 span { top: 4px; color: #fff; }
@@ -511,6 +523,7 @@ onUnmounted(() => {
   height: 16.66%;
   background: linear-gradient(135deg, #f1c40f, #f39c12);
   box-shadow: 0 0 20px rgba(241, 196, 15, 0.5);
+  z-index: 6;
 }
 
 .ring-5 span { color: #8b4513; }
